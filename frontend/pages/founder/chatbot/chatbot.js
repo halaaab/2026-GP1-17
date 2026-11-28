@@ -23,7 +23,7 @@ import { askDarb } from '../../../shared/agent.js';
 import { supabase } from '../../../shared/supabase.js';
 import { showErrorPage } from '../../../shared/errors.js';
 import { showToast } from '../../../shared/ui.js';
-import { openPanel, closePanel, roadmapList, logoOf } from './panel.js';
+import { openPanel, closePanel, roadmapList, logoOf, setFounderRegion } from './panel.js';
 
 /* Text from the database (competitor names, reasons) is made safe before it goes into HTML */
 function safe(text) {
@@ -822,6 +822,7 @@ document.addEventListener('darb:language', () => {
 // Ask who is signed in here, instead of reading it from guard.js: Safari can run this
 // file before guard.js has finished, and the greeting would have no name to show.
 account = await getAccount();
+setFounderRegion(account.profile && account.profile.region);   // for the regional survival card of the Score tab
 
 const address = new URLSearchParams(window.location.search);
 

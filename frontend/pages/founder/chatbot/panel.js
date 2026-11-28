@@ -11,6 +11,7 @@
 
 import { t, getLanguage } from '../../../shared/language.js';
 import { icon } from '../../../shared/layout.js';
+import { supabase } from '../../../shared/supabase.js';
 import {
   say, label, scoreBand, whenText, SCORE_FACTORS,
 } from '../../../shared/assessments.js';
@@ -50,6 +51,7 @@ export function openPanel(assessmentToShow, tab = 'score') {
   document.body.classList.add('assess-open');   // chatbot.css hides the chat while this is on
   window.scrollTo({ top: 0, behavior: 'instant' });
   playScore(currentTab === 'report');
+  if (!regionRates) loadRegionRates();
 }
 
 export function closePanel() {
@@ -268,10 +270,65 @@ function factorList(title, wanted) {
     </div>`;
 }
 
+/* ---------- Survival in the founder's region ----------
+   The share of businesses founded in 2023–2024 that were still active one year later, in the
+   founder's region (the one chosen at sign-up) next to all of Saudi Arabia. The rates come from
+   the cleaned Ministry of Commerce records (ml/notebooks/04_eda_clean.ipynb, Stage 5) and are
+   kept in the table fis_region_survival (migration 0048). They are read once, when the panel
+   first opens; until they arrive the card's place stays empty. */
+let founderRegion = null;    // the sign-up region key, e.g. 'riyadh'; set by chatbot.js
+let regionRates = null;      // { riyadh: { survival_rate: 0.871 }, ..., saudi_arabia: {...} } once read
+let readingRates = false;
+
+export function setFounderRegion(region) {
+  founderRegion = region || null;
+}
+
+async function loadRegionRates() {
+  if (readingRates) return;
+  readingRates = true;
+  const { data, error } = await supabase.from('fis_region_survival').select('region_key, survival_rate');
+  readingRates = false;
+  if (error || !data || data.length === 0) return;   // without the rates the card is simply not shown
+  regionRates = Object.fromEntries(data.map((row) => [row.region_key, Number(row.survival_rate)]));
+  document.querySelectorAll('[data-region-card]').forEach((slot) => { slot.outerHTML = regionCard(); });
+}
+
+const percent = (rate) => `${(rate * 100).toFixed(1)}%`;
+
+function regionCard() {
+  if (!regionRates || !regionRates.saudi_arabia) return '<div data-region-card></div>';
+  const national = regionRates.saudi_arabia;
+  const own = founderRegion && regionRates[founderRegion];
+  const regionName = own ? t(`signup.region.${founderRegion}`) : t('region.saudiArabia');
+
+  const figure = (name, rate, kind) => `
+    <div class="region-figure is-${kind}">
+      <span class="region-figure-name">${safe(name)}</span>
+      <strong dir="ltr">${percent(rate)}</strong>
+      <span class="region-bar"><span style="--w: ${rate * 100}%"></span></span>
+    </div>`;
+
+  return `
+    <div class="box region-card">
+      <div class="region-head">
+        <h3 class="box-title">${icon('pin')} ${t('region.title')}</h3>
+        <span class="chip chip-navy">${t('region.soon')}</span>
+      </div>
+      <p class="region-sentence">${t('region.sentence').replace('{region}', safe(regionName)).replace('{rate}', `<strong dir="ltr">${percent(own || national)}</strong>`)}</p>
+      <div class="region-figures">
+        ${own ? figure(regionName, own, 'own') : ''}
+        ${figure(t('region.saudiArabia'), national, 'national')}
+      </div>
+      <p class="region-source"><img class="source-logo" src="${LOGOS}mc.png" alt="" onerror="this.remove()"><span>${t('region.source')}</span></p>
+    </div>`;
+}
+
 function scoreTab() {
   return `
     ${scoreHero()}
     ${readings()}
+    ${regionCard()}
     <div class="score-moves">
       ${factorList(t('score.up'), 'up')}
       ${factorList(t('score.down'), 'down')}

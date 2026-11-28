@@ -977,6 +977,74 @@ body.assess-open #header-actions {
   color: var(--text-2);
 }
 
+/* Survival in the founder's region, next to all of Saudi Arabia (panel.js, regionCard) */
+.region-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.region-head .box-title { margin: 0; }
+.region-sentence {
+  margin: 0 0 16px;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+.region-sentence strong { color: var(--text); }
+.region-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.region-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+}
+.region-figure-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+.region-figure strong {
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.region-figure.is-own strong { color: var(--teal-text); }
+.region-figure.is-national strong { color: var(--navy); }
+.region-bar {
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--bg-muted);
+  overflow: hidden;
+}
+.region-bar span {
+  display: block;
+  width: var(--w);
+  height: 100%;
+  border-radius: inherit;
+}
+.region-source .source-logo {
+  height: 36px;
+  flex: none;
+}
+.region-figure.is-own .region-bar span { background: var(--teal); }
+.region-figure.is-national .region-bar span { background: var(--navy); }
+.region-source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
 .score-moves {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
